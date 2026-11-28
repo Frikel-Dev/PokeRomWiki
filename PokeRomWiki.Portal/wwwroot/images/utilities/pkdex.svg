@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 498 340" role="img" aria-labelledby="title description" shape-rendering="crispEdges">
+  <title id="title">Pokédex pixel art</title>
+  <desc id="description">Dos dispositivos rojos de exploración Pokémon superpuestos, con pantallas y controles en estilo pixel art.</desc>
+
+  <path fill="#d1d1d1" d="M66 103h36V85h171V98h61v18h56v17h37v181H66z"/>
+
+  <g stroke="#b5101b" stroke-width="5" stroke-linejoin="miter">
+    <path fill="#ee252c" d="M252 79h70v17h62v18h38v185H252z"/>
+  </g>
+  <path fill="#fa3940" d="M258 86h57v14h-57zM324 103h56v13h-56z"/>
+  <path fill="#d71924" d="M411 118h11v181h-11zM252 289h170v10H252z"/>
+
+  <path fill="#181818" d="M277 137h137v59H277z"/>
+  <path fill="#292929" d="M282 142h126v48H282z"/>
+  <path fill="#348cdb" d="M277 209h137v38H277z"/>
+  <path fill="#52a9f2" d="M282 214h126v27H282z"/>
+  <path fill="#e8f4ff" d="M278 255h40v19h-40z"/>
+  <path fill="#ffc85b" d="M389 255h24v19h-24z"/>
+  <path fill="#252525" d="M278 285h63v13h-63zM361 285h52v13h-52z"/>
+
+  <path fill="#bd101d" d="M102 83h178v218H102z"/>
+  <path fill="#f3222b" d="M91 72h179v219H91z"/>
+  <path fill="#fa3a43" d="M96 77h165v23H96zM96 104h14v174H96z"/>
+  <path fill="#d81823" d="M262 77h8v214h-8zM91 284h179v7H91z"/>
+
+  <path fill="#13c7f5" d="M111 99h19v10h10v19h-10v10h-19v-10h-10v-19h10z"/>
+  <path fill="#58e2ff" d="M114 103h12v8h8v13h-8v8h-12v-8h-8v-13h8z"/>
+
+  <path fill="#fff" d="M105 145h149v104H105z"/>
+  <path fill="#d9d9d9" d="M105 145h149v7H105zM105 242h149v7H105z"/>
+  <path fill="#171717" d="M122 160h117v76H122z"/>
+  <path fill="#242424" d="M128 166h105v64H128z"/>
+
+  <path fill="#151515" d="M104 258h22v20h-22zM180 252h21v24h-21zM168 264h45v19h-45z"/>
+  <path fill="#2a7229" d="M116 278h41v22h-41z"/>
+  <path fill="#338b2c" d="M122 283h29v12h-29z"/>
+  <path fill="#181818" d="M208 267h34v18h-34z"/>
+</svg>

@@ -5,8 +5,16 @@ using PokeRomWiki.DataAccess.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "PostgreSQL connection string 'DefaultConnection' is not configured. " +
+        "Set the ConnectionStrings__DefaultConnection environment variable.");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<IUserService, UserService>();
 

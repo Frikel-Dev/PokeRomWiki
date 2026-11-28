@@ -1,9 +1,17 @@
 @using PokeRomWiki.Portal.Models
 
 <article class="project-card">
-    <div class="project-art @Project.ArtClass">
-        <span class="demo-label">MUESTRA</span>
-        <HeroIcon Name="@Project.IconName" CssClass="project-art-mark" />
+    <div class="project-art @Project.ArtClass @(Project.CoverImage is null ? string.Empty : "project-art-has-cover")">
+        @if (Project.CoverImage is { } coverImage)
+        {
+            <img class="project-art-cover" src="@coverImage" alt="@($"Portada de {Project.Name}")" loading="lazy" />
+            <span class="demo-label">GUÍA DISPONIBLE</span>
+        }
+        else
+        {
+            <span class="demo-label">MUESTRA</span>
+            <HeroIcon Name="@Project.IconName" CssClass="project-art-mark" />
+        }
         <span class="project-art-caption">@Project.ArtCaption</span>
         <span class="project-art-index">@Project.Index</span>
     </div>
@@ -22,9 +30,9 @@
                     <span class="project-tag">@tag</span>
                 }
             </div>
-            <a href="#community"
+            <a href="@(Project.Href ?? "#community")"
                class="card-link"
-               aria-label="@($"Más información sobre {Project.Name}")">
+               aria-label="@(Project.Href is null ? $"Más información sobre {Project.Name}" : $"Abrir la guía de {Project.Name}")">
                 <HeroIcon Name="ArrowTopRightOnSquare" CssClass="card-link-icon" />
             </a>
         </div>

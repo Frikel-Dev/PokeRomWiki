@@ -1,0 +1,180 @@
+<div class="kanto-map-card">
+    <div class="kanto-map-canvas">
+        <svg class="kanto-map-svg" viewBox="0 0 960 600" preserveAspectRatio="none" role="group" aria-label="Mapa interactivo de Kanto con rutas y ciudades">
+            <defs>
+                <pattern id="kanto-water-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M0 16h32M16 0v32" class="kanto-water-grid-line" />
+                </pattern>
+                <pattern id="kanto-city-grid" width="44" height="44" patternUnits="userSpaceOnUse">
+                    <path d="M0 22h44M22 0v44" class="kanto-city-grid-line" />
+                </pattern>
+            </defs>
+            <rect width="960" height="600" class="kanto-map-water" />
+            <rect width="960" height="600" fill="url(#kanto-water-grid)" />
+            <path class="kanto-map-land" d="M105 64 270 31l141 18 117-20 142 47 126 80 61 115-35 104-85 78-110 21-74 93-139 12-104-55-93 17-92-64-36-129-63-99 17-111Z" />
+            <path class="kanto-map-forest" d="m335 91 127-22 81 30-28 68-110 19-90-34Zm291 287 98-30 47 49-46 56-94-12-31-34Zm-453-62 78-17 42 46-32 58-87-9-23-42Z" />
+            <path class="kanto-map-mountain" d="m292 161 32-48 21 29 24-44 37 61Zm91-16 29-52 27 38 25-63 42 78Zm76-8 34-48 27 37 27-29 39 61Z" />
+            <path class="kanto-map-lake" d="M531 347c36-31 94-27 119 5 25 31 9 66-29 73-43 8-106-21-109-48-2-12 5-22 19-30Z" />
+            <path class="kanto-map-coastline" d="M105 64 270 31l141 18 117-20 142 47 126 80 61 115-35 104-85 78-110 21-74 93-139 12-104-55-93 17-92-64-36-129-63-99 17-111Z" />
+            <rect width="960" height="600" fill="url(#kanto-city-grid)" />
+
+            @foreach (var route in Routes)
+            {
+                <path class="kanto-route @(ActiveRouteId == route.Id || HoveredRouteId == route.Id ? "is-active" : string.Empty)"
+                      d="@route.Path"
+                      tabindex="0"
+                      role="button"
+                      aria-label="@route.Name"
+                      aria-pressed="@(ActiveRouteId == route.Id ? "true" : "false")"
+                      @onmouseenter="() => HoverRoute(route.Id)"
+                      @onmouseleave="ClearHover"
+                      @onfocus="() => HoverRoute(route.Id)"
+                      @onblur="ClearHover"
+                      @onclick="() => SelectRoute(route.Id)"
+                      @onkeydown="args => HandleRouteKeyDown(args, route.Id)" />
+            }
+        </svg>
+
+        <span class="kanto-map-compass" aria-hidden="true">N<span>↑</span></span>
+
+        @foreach (var city in Cities)
+        {
+            <button type="button"
+                    class="kanto-city-marker @(ActiveCityId == city.Id ? "is-active" : string.Empty) @(SelectedCityId == city.Id ? "is-selected" : string.Empty)"
+                    style="@($"left:{city.X / 9.6}%;top:{city.Y / 6}%")"
+                    title="@city.Name"
+                    aria-label="@($"Mostrar {city.Name} en el mapa")"
+                    aria-pressed="@(SelectedCityId == city.Id ? "true" : "false")"
+                    @onmouseenter="() => HoverCity(city.Id)"
+                    @onmouseleave="ClearHover"
+                    @onfocus="() => HoverCity(city.Id)"
+                    @onblur="ClearHover"
+                    @onclick="() => SelectCity(city.Id)">
+                <span class="kanto-city-marker-core" aria-hidden="true"></span>
+            </button>
+        }
+
+        <div class="kanto-map-tooltip" role="status" aria-live="polite" aria-atomic="true">
+            <span class="map-tooltip-kind">@TooltipKind</span>
+            <strong>@TooltipTitle</strong>
+            <span>@TooltipDescription</span>
+        </div>
+        <p class="kanto-map-instruction">Pasa el cursor por una ruta o ciudad para explorarla</p>
+    </div>
+
+    <aside class="kanto-map-notes">
+        <span class="map-label"><span class="map-label-dot"></span>REGIÓN KANTO</span>
+        <h3>De Paleta a la Meseta Añil</h3>
+        <p>Selecciona una parada para localizarla y ver su ficha en el mapa.</p>
+        <ul>
+            @foreach (var (city, index) in Cities.Select((city, index) => (city, index)))
+            {
+                <li>
+                    <button type="button"
+                            class="kanto-map-stop @(SelectedCityId == city.Id ? "is-selected" : string.Empty)"
+                            aria-pressed="@(SelectedCityId == city.Id ? "true" : "false")"
+                            @onmouseenter="() => HoverCity(city.Id)"
+                            @onmouseleave="ClearHover"
+                            @onfocus="() => HoverCity(city.Id)"
+                            @onblur="ClearHover"
+                            @onclick="() => SelectCity(city.Id)">
+                        <span class="map-stop-number">@((index + 1).ToString("00"))</span>
+                        <span class="map-stop-copy">
+                            <strong>@city.Name</strong>
+                            <small>@city.Description</small>
+                        </span>
+                        <span class="map-stop-arrow" aria-hidden="true">↗</span>
+                    </button>
+                </li>
+            }
+        </ul>
+        <a class="map-guide-link" href="/rojo/">Consultar recorrido completo <span aria-hidden="true">→</span></a>
+    </aside>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<MapCity> Cities =
+    [
+        new("paleta", "Pueblo Paleta", "Tu aventura comienza aquí", 455, 510),
+        new("plateada", "Ciudad Plateada", "Medalla Roca · Brock", 280, 240),
+        new("celeste", "Ciudad Celeste", "Medalla Cascada · Misty", 510, 175),
+        new("carmin", "Ciudad Carmín", "Medalla Trueno · Lt. Surge", 720, 335),
+        new("meseta", "Meseta Añil", "El Alto Mando y el campeón", 210, 380)
+    ];
+
+    private static readonly IReadOnlyList<MapRoute> Routes =
+    [
+        new("ruta-1", "Ruta 1 · Pueblo Paleta — Ciudad Verde", "Conecta Pueblo Paleta con Ciudad Verde.", "M455 510 C457 473 438 450 421 425"),
+        new("ruta-2", "Ruta 2 · Ciudad Verde — Ciudad Plateada", "Cruza el Bosque Verde hasta Ciudad Plateada.", "M421 425 C388 372 367 316 336 270 Q310 250 280 240"),
+        new("ruta-3", "Ruta 3 · Ciudad Plateada — Ciudad Celeste", "El camino al Monte Moon y Ciudad Celeste.", "M280 240 Q366 211 438 185 T510 175"),
+        new("ruta-4", "Ruta 4 · Ciudad Celeste — Ciudad Carmín", "Baja desde Ciudad Celeste hacia la costa este.", "M510 175 C576 205 636 258 720 335"),
+        new("ruta-5", "Ruta 5 · Ciudad Carmín — Meseta Añil", "Une la costa este con la Meseta Añil.", "M720 335 C649 382 572 415 498 430 S326 396 210 380"),
+        new("ruta-6", "Ruta 6 · Ciudad Carmín — Pueblo Paleta", "Recorre el litoral sur de Kanto.", "M720 335 C696 403 625 465 556 489 Q506 502 455 510"),
+        new("ruta-7", "Ruta 7 · Ciudad Celeste — Meseta Añil", "Un sendero atraviesa el centro de la región.", "M510 175 C465 254 400 316 340 354 S255 374 210 380"),
+        new("ruta-8", "Ruta 8 · Ciudad Carmín — costa norte", "La ruta costera continúa hacia el norte.", "M720 335 C782 298 796 241 767 186")
+    ];
+
+    private string? HoveredCityId { get; set; }
+    private string? HoveredRouteId { get; set; }
+    private string? SelectedCityId { get; set; }
+    private string? SelectedRouteId { get; set; }
+
+    private string? ActiveCityId => HoveredCityId ?? SelectedCityId;
+    private string? ActiveRouteId => HoveredRouteId ?? SelectedRouteId;
+    private MapCity? TooltipCity => HoveredCityId is not null
+        ? Cities.FirstOrDefault(city => city.Id == HoveredCityId)
+        : HoveredRouteId is null && SelectedRouteId is null
+            ? Cities.FirstOrDefault(city => city.Id == SelectedCityId)
+            : null;
+    private MapRoute? TooltipRoute => HoveredRouteId is not null
+        ? Routes.FirstOrDefault(route => route.Id == HoveredRouteId)
+        : HoveredCityId is null && SelectedCityId is null
+            ? Routes.FirstOrDefault(route => route.Id == SelectedRouteId)
+            : null;
+    private string TooltipKind => TooltipCity is not null ? "CIUDAD" : TooltipRoute is not null ? "RUTA" : "MAPA INTERACTIVO";
+    private string TooltipTitle => TooltipCity?.Name ?? TooltipRoute?.Name ?? "Explora Kanto";
+    private string TooltipDescription => TooltipCity?.Description ?? TooltipRoute?.Description ?? "Elige una ciudad o pasa sobre una ruta.";
+
+    private void HoverCity(string cityId)
+    {
+        HoveredCityId = cityId;
+        HoveredRouteId = null;
+    }
+
+    private void HoverRoute(string routeId)
+    {
+        HoveredRouteId = routeId;
+        HoveredCityId = null;
+    }
+
+    private void ClearHover()
+    {
+        HoveredCityId = null;
+        HoveredRouteId = null;
+    }
+
+    private void SelectCity(string cityId)
+    {
+        SelectedCityId = cityId;
+        SelectedRouteId = null;
+        ClearHover();
+    }
+
+    private void SelectRoute(string routeId)
+    {
+        SelectedRouteId = routeId;
+        SelectedCityId = null;
+        ClearHover();
+    }
+
+    private void HandleRouteKeyDown(KeyboardEventArgs args, string routeId)
+    {
+        if (args.Key is "Enter" or " ")
+        {
+            SelectRoute(routeId);
+        }
+    }
+
+    private sealed record MapCity(string Id, string Name, string Description, int X, int Y);
+    private sealed record MapRoute(string Id, string Name, string Description, string Path);
+}

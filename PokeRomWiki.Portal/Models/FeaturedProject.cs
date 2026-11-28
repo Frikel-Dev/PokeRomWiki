@@ -9,4 +9,6 @@ public sealed record FeaturedProject(
     string ArtClass,
     string ArtCaption,
     string IconName,
-    string Index);
+    string Index,
+    string? CoverImage = null,
+    string? Href = null);

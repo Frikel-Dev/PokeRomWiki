@@ -38,13 +38,14 @@
 </section>
 
 @code {
-    private static readonly string[] Platforms = ["Todos", "GBA", "GBC", "NDS", "RPG Maker"];
+    private static readonly string[] Platforms = ["Todos", "GB", "GBA", "GBC", "NDS", "RPG Maker"];
     private static readonly IReadOnlyList<FeaturedProject> Projects =
     [
         new("Ecos de Jade", "GBA", "Aventura", "Una región nueva, secretos antiguos y un viaje que cambia con cada decisión.", ["Exploración", "Historia"], "art-jade", "VIAJE A LO DESCONOCIDO", "Sparkles", "01"),
         new("Bruma Carmesí", "GBC", "RPG clásico", "Una historia íntima entre pueblos tranquilos, rutas salvajes y leyendas olvidadas.", ["Clásico", "Historia"], "art-crimson", "LEYENDAS BAJO LA NIEBLA", "Map", "02"),
         new("Horizonte Prisma", "NDS", "Aventura", "Nuevos desafíos y una mirada distinta a lo que significa ser entrenador.", ["Desafío", "Nuevas formas"], "art-prism", "MÁS ALLÁ DEL HORIZONTE", "Bolt", "03"),
-        new("Estrella Errante", "RPG Maker", "Narrativo", "Explora a tu ritmo una aventura independiente llena de personajes memorables.", ["Narrativa", "Indie"], "art-star", "UNA HISTORIA POR CONTAR", "Star", "04")
+        new("Estrella Errante", "RPG Maker", "Narrativo", "Explora a tu ritmo una aventura independiente llena de personajes memorables.", ["Narrativa", "Indie"], "art-star", "UNA HISTORIA POR CONTAR", "Star", "04"),
+        new("Pokémon Rojo", "GB", "Aventura", "Recorre Kanto, consigue las ocho medallas y desafía al Alto Mando con nuestra guía y Pokédex regional.", ["Kanto", "Guía", "Clásico"], "art-pokemon-red", "LA AVENTURA ORIGINAL DE KANTO", "Map", "05", "/images/coverarts/red.jpg", "/rojo/")
     ];
 
     private string SelectedPlatform { get; set; } = "Todos";

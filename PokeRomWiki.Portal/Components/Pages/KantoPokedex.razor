@@ -1,0 +1,277 @@
+@page "/rojo/pokedex/region"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components
+
+<PageTitle>Pokédex de Kanto — PokeRomWiki</PageTitle>
+
+<div class="site-shell">
+    <SiteHeader />
+
+    <main class="kanto-page">
+        <section class="kanto-hero">
+            <div class="kanto-hero-copy">
+                <a class="guide-back-link" href="/">← Volver al inicio</a>
+                <p class="eyebrow"><span class="status-dot"></span>REGIÓN KANTO · GENERACIÓN I</p>
+                <h1>Una región.<br /><span>151 historias.</span></h1>
+                <p class="kanto-intro">
+                    Consulta el mapa y explora las 151 especies originales. Todo el contenido
+                    de esta página es estático y no consulta la API.
+                </p>
+                <div class="kanto-hero-actions">
+                    <a class="button button-dark" href="#pokedex-list">Ver especies <span aria-hidden="true">↓</span></a>
+                    <a class="button button-light" href="/rojo/">Leer la guía</a>
+                </div>
+                <div class="kanto-facts" aria-label="Datos de la región">
+                    <div><strong>151</strong><span>Pokémon originales</span></div>
+                    <div><strong>8</strong><span>Medallas de gimnasio</span></div>
+                    <div><strong>1</strong><span>Campeonato Pokémon</span></div>
+                </div>
+            </div>
+            <a class="kanto-hero-pokemon"
+               href="/rojo/pokemon/bulbasaur"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="Abrir la ficha de Bulbasaur en una pestaña nueva">
+                <span class="hero-pokemon-kicker">FICHA DESTACADA · #001</span>
+                <div class="hero-pokemon-art">
+                    <span class="hero-pokemon-orbit orbit-a"></span>
+                    <span class="hero-pokemon-orbit orbit-b"></span>
+                    <img src="/images/pkmns/1.svg" alt="Bulbasaur" />
+                </div>
+                <div class="hero-pokemon-caption">
+                    <div><strong>Bulbasaur</strong><span>Pokémon Semilla</span></div>
+                    <div class="type-tags">
+                        <PokemonTypeBadge Type="Planta" CssClass="type-grass" />
+                        <PokemonTypeBadge Type="Veneno" CssClass="type-poison" />
+                    </div>
+                </div>
+            </a>
+        </section>
+
+        <section id="mapa-kanto" class="kanto-map-section">
+            <div class="kanto-section-heading">
+                <div>
+                    <p class="eyebrow">MAPA DE LA REGIÓN</p>
+                    <h2>Recorre Kanto</h2>
+                </div>
+                <a class="text-link" href="/rojo/">Ver guía de ruta <span aria-hidden="true">→</span></a>
+            </div>
+            <KantoRegionMap />
+        </section>
+
+        <section id="pokedex-list" class="kanto-index-section">
+            <div class="kanto-section-heading">
+                <div>
+                    <p class="eyebrow">POKÉDEX REGIONAL</p>
+                    <h2>Los Pokémon de Kanto</h2>
+                </div>
+                <p class="kanto-section-lead">Filtra por nombre, número o tipo; abre cualquier ficha en otra pestaña.</p>
+            </div>
+            <div class="kanto-index-toolbar">
+                <label class="kanto-search">
+                    <HeroIcon Name="MagnifyingGlassCircle" CssClass="kanto-search-icon" />
+                    <input type="search" placeholder="Buscar Pokémon o número…" aria-label="Buscar Pokémon por nombre o número" @bind="SearchQuery" @bind:event="oninput" />
+                    @if (!string.IsNullOrWhiteSpace(SearchQuery))
+                    {
+                        <button type="button" class="kanto-search-clear" aria-label="Limpiar búsqueda" @onclick="ClearSearch">×</button>
+                    }
+                </label>
+                <label class="kanto-type-filter">
+                    <span>Tipo</span>
+                    <select aria-label="Filtrar Pokémon por tipo" @bind="SelectedType">
+                        <option value="">Todos los tipos</option>
+                        @foreach (var type in TypeOptions)
+                        {
+                            <option value="@type">@type</option>
+                        }
+                    </select>
+                </label>
+                <span class="kanto-result-count">@FilteredPokemon.Count() <span>de @KantoPokemonCatalog.All.Count especies</span></span>
+            </div>
+
+            @if (PagedPokemon.Any())
+            {
+                <div class="kanto-pokemon-grid">
+                    @foreach (var pokemon in PagedPokemon)
+                    {
+                        <a class="kanto-pokemon-card"
+                           @key="pokemon.Number"
+                           href="@($"/rojo/pokemon/{pokemon.Slug}")"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="@($"Abrir ficha de {pokemon.Name} en una pestaña nueva")">
+                            <span class="kanto-pokemon-number">N.º @pokemon.Number.ToString("000")</span>
+                            <img src="@($"/images/pkmns/{pokemon.Number}.svg")" alt="" loading="lazy" />
+                            <h3>@pokemon.Name</h3>
+                            <span class="kanto-card-open">Ver ficha <span aria-hidden="true">↗</span></span>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="kanto-empty-state">
+                    <HeroIcon Name="MagnifyingGlassCircle" />
+                    <p>No encontramos Pokémon con esos filtros.</p>
+                    <button class="text-link" type="button" @onclick="ClearFilters">Limpiar filtros</button>
+                </div>
+            }
+
+            @if (PageCount > 1)
+            {
+                <nav class="kanto-pagination" aria-label="Paginación de la Pokédex">
+                    @if (CurrentPage > 1)
+                    {
+                        <a class="pagination-button" href="@PageUrl(CurrentPage - 1)">
+                            <span aria-hidden="true">←</span> Anterior
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="pagination-button disabled" aria-disabled="true">
+                            <span aria-hidden="true">←</span> Anterior
+                        </span>
+                    }
+                    <div class="pagination-pages">
+                        @for (var page = 1; page <= PageCount; page++)
+                        {
+                            var pageNumber = page;
+                            <a class="pagination-page @(CurrentPage == pageNumber ? "active" : string.Empty)"
+                               href="@PageUrl(pageNumber)"
+                               aria-current="@(CurrentPage == pageNumber ? "page" : null)">
+                                @pageNumber
+                            </a>
+                        }
+                    </div>
+                    @if (CurrentPage < PageCount)
+                    {
+                        <a class="pagination-button" href="@PageUrl(CurrentPage + 1)">
+                            Siguiente <span aria-hidden="true">→</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="pagination-button disabled" aria-disabled="true">
+                            Siguiente <span aria-hidden="true">→</span>
+                        </span>
+                    }
+                </nav>
+            }
+            <p class="kanto-index-note">Mostrando @VisibleStart–@VisibleEnd de @FilteredPokemon.Count() especies. Fichas y paginación con datos locales.</p>
+        </section>
+
+        <section class="kanto-guide-callout">
+            <div>
+                <p class="eyebrow">¿LISTO PARA EMPEZAR?</p>
+                <h2>Guarda la Pokédex y sigue el camino.</h2>
+                <p>Consulta la guía rápida para ver el recorrido recomendado de Pokémon Rojo.</p>
+            </div>
+            <a class="button button-dark" href="/rojo/">Abrir guía de Rojo <span aria-hidden="true">→</span></a>
+        </section>
+    </main>
+
+    <SiteFooter />
+</div>
+
+@code {
+    private const int PageSize = 24;
+    private static readonly string[] TypeOptions = KantoPokemonCatalog.All
+        .SelectMany(pokemon => pokemon.Types)
+        .Distinct(StringComparer.Ordinal)
+        .OrderBy(type => type, StringComparer.CurrentCultureIgnoreCase)
+        .ToArray();
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? QueryPage { get; set; }
+
+    [SupplyParameterFromQuery(Name = "search")]
+    public string? QuerySearch { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")]
+    public string? QueryType { get; set; }
+
+    private int CurrentPage { get; set; } = 1;
+    private string _searchQuery = string.Empty;
+    private string _selectedType = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        _searchQuery = QuerySearch ?? string.Empty;
+        _selectedType = QueryType is not null && TypeOptions.Contains(QueryType, StringComparer.Ordinal)
+            ? QueryType
+            : string.Empty;
+        CurrentPage = Math.Clamp(QueryPage ?? 1, 1, Math.Max(1, PageCount));
+    }
+
+    private string SearchQuery
+    {
+        get => _searchQuery;
+        set
+        {
+            if (_searchQuery == value)
+            {
+                return;
+            }
+
+            _searchQuery = value;
+            CurrentPage = 1;
+        }
+    }
+
+    private string SelectedType
+    {
+        get => _selectedType;
+        set
+        {
+            if (_selectedType == value)
+            {
+                return;
+            }
+
+            _selectedType = value;
+            CurrentPage = 1;
+        }
+    }
+
+    private IEnumerable<KantoPokemonRecord> FilteredPokemon =>
+        KantoPokemonCatalog.All.Where(pokemon =>
+            string.IsNullOrWhiteSpace(SearchQuery) ||
+            pokemon.Name.Contains(SearchQuery.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            pokemon.Number.ToString("000").Contains(SearchQuery.Trim(), StringComparison.OrdinalIgnoreCase) ||
+            pokemon.Number.ToString().Contains(SearchQuery.Trim(), StringComparison.OrdinalIgnoreCase))
+        .Where(pokemon =>
+            string.IsNullOrEmpty(SelectedType) ||
+            string.Equals(pokemon.PrimaryType, SelectedType, StringComparison.Ordinal) ||
+            string.Equals(pokemon.SecondaryType, SelectedType, StringComparison.Ordinal));
+
+    private IEnumerable<KantoPokemonRecord> PagedPokemon =>
+        FilteredPokemon.Skip((CurrentPage - 1) * PageSize).Take(PageSize);
+
+    private int PageCount => (int)Math.Ceiling(FilteredPokemon.Count() / (double)PageSize);
+    private int VisibleStart => FilteredPokemon.Any() ? (CurrentPage - 1) * PageSize + 1 : 0;
+    private int VisibleEnd => Math.Min(CurrentPage * PageSize, FilteredPokemon.Count());
+
+    private void ClearSearch() => SearchQuery = string.Empty;
+    private void ClearFilters()
+    {
+        SearchQuery = string.Empty;
+        SelectedType = string.Empty;
+    }
+
+    private string PageUrl(int page)
+    {
+        var query = new List<string> { $"page={page}" };
+
+        if (!string.IsNullOrWhiteSpace(SearchQuery))
+        {
+            query.Add($"search={Uri.EscapeDataString(SearchQuery.Trim())}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(SelectedType))
+        {
+            query.Add($"type={Uri.EscapeDataString(SelectedType)}");
+        }
+
+        return $"/rojo/pokedex/region?{string.Join("&", query)}";
+    }
+}

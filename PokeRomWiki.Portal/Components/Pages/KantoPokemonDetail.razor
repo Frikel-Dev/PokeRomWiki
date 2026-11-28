@@ -1,0 +1,463 @@
+@page "/rojo/pokemon/{PokemonSlug}"
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<PageTitle>@PageTitleText</PageTitle>
+
+<div class="site-shell">
+    <SiteHeader />
+
+    <main class="kanto-page pokemon-detail-page">
+        @if (CurrentPokemon is { } pokemon)
+        {
+            <div class="pokemon-detail-topbar">
+                <a class="guide-back-link" href="/rojo/pokedex/region">← Volver a la Pokédex regional</a>
+                <span class="profile-generation">POKÉMON ROJO · GENERACIÓN I</span>
+            </div>
+
+            <section class="pokemon-profile-section">
+                <div class="pokemon-detail-heading">
+                    <div>
+                        <p class="eyebrow">FICHA DE POKÉMON · KANTO</p>
+                        <h1 class="pokemon-detail-title">@pokemon.Name</h1>
+                    </div>
+                    <div class="pokemon-detail-number-wrap">
+                        <button class="pokemon-detail-number"
+                                type="button"
+                                data-pokedex-number="@pokemon.Number.ToString("000")"
+                                aria-label="@($"Copiar número de Pokédex {pokemon.Number:000}")"
+                                title="Copiar número al portapapeles">
+                            <span>N.º</span>
+                            <strong>@pokemon.Number.ToString("000")</strong>
+                        </button>
+                        <span class="pokemon-copy-status" role="status" aria-live="polite" data-pokedex-copy-status></span>
+                    </div>
+                </div>
+
+                @if (PreviousPokemon is not null || NextPokemon is not null)
+                {
+                    <nav class="pokemon-detail-pager" aria-label="Cambiar de Pokémon">
+                        @if (PreviousPokemon is { } previousPokemon)
+                        {
+                            <a class="pokemon-detail-pager-link pokemon-detail-route-link" rel="prev" href="@PokemonHref(previousPokemon)">
+                                <span class="pokemon-pager-arrow" aria-hidden="true">←</span>
+                                <span><small>ANTERIOR</small><strong>@previousPokemon.Name</strong></span>
+                            </a>
+                        }
+                        @if (NextPokemon is { } nextPokemon)
+                        {
+                            <a class="pokemon-detail-pager-link pokemon-detail-pager-next pokemon-detail-route-link" rel="next" href="@PokemonHref(nextPokemon)">
+                                <span><small>SIGUIENTE</small><strong>@nextPokemon.Name</strong></span>
+                                <span class="pokemon-pager-arrow" aria-hidden="true">→</span>
+                            </a>
+                        }
+                    </nav>
+                }
+
+                <article class="pokemon-profile-card pokemon-detail-transition">
+                    <div class="pokemon-profile-overview">
+                        <div class="profile-art-panel">
+                            <span class="profile-number">N.º @pokemon.Number.ToString("000")</span>
+                            <span class="profile-art-circle"></span>
+                            <img src="@($"/images/pkmns/{pokemon.Number}.svg")" alt="@pokemon.Name" />
+                            <span class="profile-art-caption">#@pokemon.Number.ToString("000") · KANTO</span>
+                        </div>
+                        <div class="profile-summary">
+                            @if (IsBulbasaur)
+                            {
+                                <p class="eyebrow">POKÉMON SEMILLA</p>
+                                <h2>Bulbasaur</h2>
+                                <div class="type-tags">
+                                    <PokemonTypeBadge Type="Planta" CssClass="type-grass" />
+                                    <PokemonTypeBadge Type="Veneno" CssClass="type-poison" />
+                                </div>
+                                <p class="profile-description">
+                                    Al nacer, lleva una semilla en el lomo. La semilla crece junto con
+                                    Bulbasaur y almacena energía para su evolución.
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="eyebrow">REGISTRO REGIONAL · KANTO</p>
+                                <h2>@pokemon.Name</h2>
+                                <p class="profile-description">
+                                    Esta ficha estática muestra a @pokemon.Name en la Pokédex regional.
+                                    Los datos específicos de combate se irán completando sin depender de la API.
+                                </p>
+                            }
+
+                            <div class="profile-measurements">
+                                <div><span>ALTURA</span><strong>@(IsBulbasaur ? "0,7 m" : "Por completar")</strong></div>
+                                <div><span>PESO</span><strong>@(IsBulbasaur ? "6,9 kg" : "Por completar")</strong></div>
+                                <div><span>REGIÓN</span><strong>Kanto</strong></div>
+                            </div>
+                            <div class="profile-ability-note">
+                                <HeroIcon Name="InformationCircle" />
+                                <p><strong>Habilidades:</strong> todavía no existían en Pokémon Rojo; se incorporaron en generaciones posteriores.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pokemon-profile-data">
+                        <section class="profile-stats-panel" aria-labelledby="stats-heading">
+                            <div class="profile-panel-heading">
+                                <div><p class="eyebrow">VALORES BASE</p><h3 id="stats-heading">Estadísticas</h3></div>
+                                <span>GEN I</span>
+                            </div>
+                            @if (IsBulbasaur)
+                            {
+                                <div class="profile-stat-list">
+                                    @foreach (var stat in BulbasaurStats)
+                                    {
+                                        <div class="profile-stat-row" @key="stat.Name">
+                                            <span class="profile-stat-name">@stat.Name</span>
+                                            <strong>@stat.Value</strong>
+                                            <div class="profile-stat-track"><span class="@stat.CssClass" style="width: @($"{stat.Value * 100 / 150}%")"></span></div>
+                                        </div>
+                                    }
+                                </div>
+                                <p class="profile-stat-footnote">En la primera generación, Ataque Especial y Defensa Especial se muestran como un único valor: Especial.</p>
+                            }
+                            else
+                            {
+                                <p class="pokemon-detail-pending">Las estadísticas específicas de @pokemon.Name se añadirán a esta ficha de muestra.</p>
+                            }
+                        </section>
+
+                        <section class="profile-moves-panel" aria-labelledby="moves-heading">
+                            <div class="profile-panel-heading">
+                                <div><p class="eyebrow">APRENDIDOS AL SUBIR DE NIVEL</p><h3 id="moves-heading">Movimientos y ataques</h3></div>
+                                <span>ROJO / AZUL</span>
+                            </div>
+                            @if (IsBulbasaur)
+                            {
+                                <div class="profile-moves-table-wrap">
+                                    <div class="profile-moves-toolbar">
+                                        <label class="profile-moves-search">
+                                            <HeroIcon Name="MagnifyingGlassCircle" />
+                                            <input type="search"
+                                                   placeholder="Buscar movimiento..."
+                                                   aria-label="Buscar movimientos por nombre, tipo o categoría"
+                                                   @bind="MoveSearch"
+                                                   @bind:event="oninput" />
+                                            @if (!string.IsNullOrWhiteSpace(MoveSearch))
+                                            {
+                                                <button type="button" aria-label="Limpiar búsqueda de movimientos" @onclick="ClearMoveSearch">×</button>
+                                            }
+                                        </label>
+                                        <span class="profile-moves-count">@VisibleMoves.Count de @BulbasaurMoves.Length movimientos</span>
+                                    </div>
+                                    <table class="profile-moves-table">
+                                        <thead>
+                                            <tr>
+                                                <th aria-sort="@GetAriaSort(MoveSortColumn.Level)">
+                                                    <button class="move-sort-button" type="button" @onclick="() => SortMoves(MoveSortColumn.Level)">NIVEL @SortIndicator(MoveSortColumn.Level)</button>
+                                                </th>
+                                                <th aria-sort="@GetAriaSort(MoveSortColumn.Name)">
+                                                    <button class="move-sort-button" type="button" @onclick="() => SortMoves(MoveSortColumn.Name)">MOVIMIENTO @SortIndicator(MoveSortColumn.Name)</button>
+                                                </th>
+                                                <th aria-sort="@GetAriaSort(MoveSortColumn.Type)">
+                                                    <button class="move-sort-button" type="button" @onclick="() => SortMoves(MoveSortColumn.Type)">TIPO @SortIndicator(MoveSortColumn.Type)</button>
+                                                </th>
+                                                <th aria-sort="@GetAriaSort(MoveSortColumn.Power)">
+                                                    <button class="move-sort-button" type="button" @onclick="() => SortMoves(MoveSortColumn.Power)">POT. @SortIndicator(MoveSortColumn.Power)</button>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var move in VisibleMoves)
+                                            {
+                                                <tr @key="move.Name">
+                                                    <td><span class="move-level">@move.Level</span></td>
+                                                    <td>
+                                                        <div class="move-name-cell">
+                                                            <span class="move-category-icon @MoveCategoryCssClass(move.Category)" title="@move.Category" role="img" aria-label="@move.Category">
+                                                                <HeroIcon Name="@MoveCategoryIcon(move.Category)" />
+                                                            </span>
+                                                            <span><strong>@move.Name</strong><small>@move.Category</small></span>
+                                                        </div>
+                                                    </td>
+                                                    <td><PokemonTypeBadge Type="@move.Type" CssClass="@move.TypeClass" /></td>
+                                                    <td>@move.Power</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                    @if (VisibleMoves.Count == 0)
+                                    {
+                                        <p class="profile-moves-empty">No hay movimientos que coincidan con “@MoveSearch”.</p>
+                                    }
+                                </div>
+                                <p class="profile-moves-footnote">La potencia “—” corresponde a movimientos de estado. Los valores corresponden a Rojo/Azul.</p>
+                            }
+                            else
+                            {
+                                <p class="pokemon-detail-pending">Los movimientos y niveles de @pokemon.Name se completarán en el contenido estático del juego.</p>
+                            }
+                        </section>
+                    </div>
+                </article>
+
+                <section class="pokemon-evolution-section" aria-labelledby="evolution-heading">
+                    <div class="pokemon-evolution-section-heading">
+                        <div>
+                            <p class="eyebrow">FAMILIA POKÉMON</p>
+                            <h2 id="evolution-heading">Línea evolutiva</h2>
+                        </div>
+                        <p>Requisitos de evolución en Pokémon Rojo.</p>
+                    </div>
+                    @if (KantoEvolutionCatalog.FindForSlug(pokemon.Slug) is { } evolutionFamily)
+                    {
+                        <div class="pokemon-evolution-chain" aria-label="@($"Línea evolutiva de {pokemon.Name}")">
+                            @foreach (var member in evolutionFamily.Stages[0])
+                            {
+                                var isCurrentPokemon = member.Pokemon.Number == pokemon.Number;
+                                <a class="pokemon-evolution-link @(isCurrentPokemon ? "is-current" : string.Empty) pokemon-detail-route-link"
+                                   href="@PokemonHref(member.Pokemon)"
+                                   aria-current="@(isCurrentPokemon ? "page" : null)"
+                                   aria-label="@($"Ver ficha de {member.Pokemon.Name}")">
+                                    <img src="@($"/images/pkmns/{member.Pokemon.Number}.svg")" alt="" loading="lazy" />
+                                    <span class="pokemon-evolution-number">N.º @member.Pokemon.Number.ToString("000")</span>
+                                    <strong>@member.Pokemon.Name</strong>
+                                </a>
+                            }
+
+                            @for (var stageIndex = 1; stageIndex < evolutionFamily.Stages.Count; stageIndex++)
+                            {
+                                var stage = evolutionFamily.Stages[stageIndex];
+                                @if (stage.Count == 1)
+                                {
+                                    var member = stage[0];
+                                    <div class="pokemon-evolution-transition">
+                                        <span class="pokemon-evolution-requirement">@member.Requirement</span>
+                                        <span class="pokemon-evolution-connector" aria-hidden="true">→</span>
+                                    </div>
+                                    var isCurrentPokemon = member.Pokemon.Number == pokemon.Number;
+                                    <a class="pokemon-evolution-link @(isCurrentPokemon ? "is-current" : string.Empty) pokemon-detail-route-link"
+                                       href="@PokemonHref(member.Pokemon)"
+                                       aria-current="@(isCurrentPokemon ? "page" : null)"
+                                       aria-label="@($"Ver ficha de {member.Pokemon.Name}")">
+                                        <img src="@($"/images/pkmns/{member.Pokemon.Number}.svg")" alt="" loading="lazy" />
+                                        <span class="pokemon-evolution-number">N.º @member.Pokemon.Number.ToString("000")</span>
+                                        <strong>@member.Pokemon.Name</strong>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <div class="pokemon-evolution-branches">
+                                        @foreach (var member in stage)
+                                        {
+                                            var isCurrentPokemon = member.Pokemon.Number == pokemon.Number;
+                                            <div class="pokemon-evolution-branch">
+                                                <div class="pokemon-evolution-transition">
+                                                    <span class="pokemon-evolution-requirement">@member.Requirement</span>
+                                                    <span class="pokemon-evolution-connector" aria-hidden="true">→</span>
+                                                </div>
+                                                <a class="pokemon-evolution-link @(isCurrentPokemon ? "is-current" : string.Empty) pokemon-detail-route-link"
+                                                   href="@PokemonHref(member.Pokemon)"
+                                                   aria-current="@(isCurrentPokemon ? "page" : null)"
+                                                   aria-label="@($"Ver ficha de {member.Pokemon.Name}")">
+                                                    <img src="@($"/images/pkmns/{member.Pokemon.Number}.svg")" alt="" loading="lazy" />
+                                                    <span class="pokemon-evolution-number">N.º @member.Pokemon.Number.ToString("000")</span>
+                                                    <strong>@member.Pokemon.Name</strong>
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="pokemon-evolution-empty">Este Pokémon no evoluciona en Pokémon Rojo.</p>
+                    }
+                </section>
+            </section>
+
+            <section class="pokemon-detail-footer">
+                <a class="button button-light" href="/rojo/pokedex/region">← Volver a las 151 especies</a>
+                <span>Contenido de demostración · Sin conexión a la API</span>
+            </section>
+        }
+        else
+        {
+            <section class="kanto-empty-state pokemon-not-found">
+                <span class="eyebrow">FICHA NO ENCONTRADA</span>
+                <h1>Ese Pokémon no está en esta Pokédex</h1>
+                <p>Revisa el enlace o vuelve a la lista regional de Kanto.</p>
+                <a class="button button-dark" href="/rojo/pokedex/region">Abrir Pokédex de Kanto</a>
+            </section>
+        }
+    </main>
+
+    <SiteFooter />
+</div>
+
+@code {
+    private static readonly BaseStat[] BulbasaurStats =
+    [
+        new("PS", 45, "stat-hp"),
+        new("Ataque", 49, "stat-attack"),
+        new("Defensa", 49, "stat-defense"),
+        new("Especial", 65, "stat-special"),
+        new("Velocidad", 45, "stat-speed")
+    ];
+
+    private static readonly LevelMove[] BulbasaurMoves =
+    [
+        new(1, "Placaje", "Físico", "Normal", "type-normal", "35"),
+        new(1, "Gruñido", "Estado", "Normal", "type-normal", "—"),
+        new(7, "Drenadoras", "Estado", "Planta", "type-grass", "—"),
+        new(13, "Látigo Cepa", "Especial", "Planta", "type-grass", "35"),
+        new(20, "Polvo Veneno", "Estado", "Veneno", "type-poison", "—"),
+        new(27, "Hoja Afilada", "Especial", "Planta", "type-grass", "55"),
+        new(34, "Desarrollo", "Estado", "Normal", "type-normal", "—"),
+        new(41, "Somnífero", "Estado", "Planta", "type-grass", "—"),
+        new(48, "Rayo Solar", "Especial", "Planta", "type-grass", "120")
+    ];
+
+    private MoveSortColumn _moveSortColumn = MoveSortColumn.Level;
+    private bool _moveSortAscending = true;
+    private string _moveSearch = string.Empty;
+    private IJSObjectReference? _detailModule;
+    private string _lastRenderedSlug = string.Empty;
+
+    [Parameter]
+    public string PokemonSlug { get; set; } = string.Empty;
+
+    private KantoPokemonRecord? CurrentPokemon => KantoPokemonCatalog.FindBySlug(PokemonSlug);
+    private KantoPokemonRecord? PreviousPokemon => CurrentPokemon is { Number: > 1 } current
+        ? KantoPokemonCatalog.All[current.Number - 2]
+        : null;
+    private KantoPokemonRecord? NextPokemon => CurrentPokemon is { } current && current.Number < KantoPokemonCatalog.All.Count
+        ? KantoPokemonCatalog.All[current.Number]
+        : null;
+    private bool IsBulbasaur => CurrentPokemon?.Number == 1;
+    private string MoveSearch
+    {
+        get => _moveSearch;
+        set => _moveSearch = value;
+    }
+
+    private IReadOnlyList<LevelMove> VisibleMoves
+    {
+        get
+        {
+            var search = MoveSearch.Trim();
+            IEnumerable<LevelMove> filteredMoves = BulbasaurMoves;
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                filteredMoves = filteredMoves.Where(move =>
+                    move.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    move.Level.ToString().Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    move.Category.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    move.Type.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    move.Power.Contains(search, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return _moveSortColumn switch
+            {
+                MoveSortColumn.Name => _moveSortAscending
+                    ? filteredMoves.OrderBy(move => move.Name, StringComparer.OrdinalIgnoreCase).ToArray()
+                    : filteredMoves.OrderByDescending(move => move.Name, StringComparer.OrdinalIgnoreCase).ToArray(),
+                MoveSortColumn.Type => _moveSortAscending
+                    ? filteredMoves.OrderBy(move => move.Type, StringComparer.OrdinalIgnoreCase).ToArray()
+                    : filteredMoves.OrderByDescending(move => move.Type, StringComparer.OrdinalIgnoreCase).ToArray(),
+                MoveSortColumn.Power => _moveSortAscending
+                    ? filteredMoves.OrderBy(move => move.PowerValue).ToArray()
+                    : filteredMoves.OrderByDescending(move => move.PowerValue).ToArray(),
+                _ => _moveSortAscending
+                    ? filteredMoves.OrderBy(move => move.Level).ThenBy(move => move.Name, StringComparer.OrdinalIgnoreCase).ToArray()
+                    : filteredMoves.OrderByDescending(move => move.Level).ThenBy(move => move.Name, StringComparer.OrdinalIgnoreCase).ToArray()
+            };
+        }
+    }
+
+    private string PageTitleText => CurrentPokemon is { } pokemon
+        ? $"{pokemon.Name} — Pokédex de Kanto"
+        : "Pokémon no encontrado — Pokédex de Kanto";
+    private static string PokemonHref(KantoPokemonRecord pokemon) => $"/rojo/pokemon/{pokemon.Slug}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _detailModule = await JS.InvokeAsync<IJSObjectReference>("import", "./pokemon-detail.js");
+            await _detailModule.InvokeVoidAsync("initializePokemonDetail");
+            _lastRenderedSlug = PokemonSlug;
+            return;
+        }
+
+        if (_detailModule is not null && !string.Equals(_lastRenderedSlug, PokemonSlug, StringComparison.Ordinal))
+        {
+            _lastRenderedSlug = PokemonSlug;
+            await _detailModule.InvokeVoidAsync("restorePokemonDetailScroll");
+        }
+    }
+
+    private static string MoveCategoryIcon(string category) => category switch
+    {
+        "Físico" => "Bolt",
+        "Especial" => "Sparkles",
+        _ => "InformationCircle"
+    };
+
+    private static string MoveCategoryCssClass(string category) => category switch
+    {
+        "Especial" => "move-category-special",
+        "Estado" => "move-category-status",
+        _ => "move-category-physical"
+    };
+
+    private void SortMoves(MoveSortColumn column)
+    {
+        if (_moveSortColumn == column)
+        {
+            _moveSortAscending = !_moveSortAscending;
+            return;
+        }
+
+        _moveSortColumn = column;
+        _moveSortAscending = true;
+    }
+
+    private string GetAriaSort(MoveSortColumn column) =>
+        _moveSortColumn != column ? "none" : _moveSortAscending ? "ascending" : "descending";
+
+    private string SortIndicator(MoveSortColumn column) =>
+        _moveSortColumn != column ? string.Empty : _moveSortAscending ? "↑" : "↓";
+
+    private void ClearMoveSearch() => MoveSearch = string.Empty;
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_detailModule is not null)
+        {
+            try
+            {
+                await _detailModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+
+    private enum MoveSortColumn
+    {
+        Level,
+        Name,
+        Type,
+        Power
+    }
+
+    private sealed record BaseStat(string Name, int Value, string CssClass);
+
+    private sealed record LevelMove(int Level, string Name, string Category, string Type, string TypeClass, string Power)
+    {
+        public int PowerValue => int.TryParse(Power, out var value) ? value : -1;
+    }
+}
