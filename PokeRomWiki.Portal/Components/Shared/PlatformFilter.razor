@@ -1,0 +1,21 @@
+<div class="filter-list" role="group" aria-label="Filtrar por plataforma">
+    @foreach (var platform in Platforms)
+    {
+        <button class="filter-button @(SelectedPlatform == platform ? "selected" : string.Empty)"
+                aria-pressed="@(SelectedPlatform == platform ? "true" : "false")"
+                @onclick="() => SelectedPlatformChanged.InvokeAsync(platform)">
+            @platform
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Platforms { get; set; } = Array.Empty<string>();
+
+    [Parameter]
+    public string SelectedPlatform { get; set; } = "Todos";
+
+    [Parameter]
+    public EventCallback<string> SelectedPlatformChanged { get; set; }
+}

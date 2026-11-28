@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="PokeRomWiki.API/PokeRomWiki.API.csproj" />
+  <Project Path="PokeRomWiki.BusinessLogic/PokeRomWiki.BusinessLogic.csproj" />
+  <Project Path="PokeRomWiki.DataAccess/PokeRomWiki.DataAccess.csproj" />
+  <Project Path="PokeRomWiki.Portal/PokeRomWiki.Portal.csproj" />
+</Solution>

@@ -1,0 +1,6 @@
+@PokeRomWiki.API_HostAddress = http://localhost:5296
+
+GET {{PokeRomWiki.API_HostAddress}}/user/
+Accept: application/json
+
+###

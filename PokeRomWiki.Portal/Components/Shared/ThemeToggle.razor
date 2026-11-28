@@ -1,0 +1,47 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<button class="theme-toggle"
+        type="button"
+        aria-label="@(CurrentTheme == "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro")"
+        @onclick="ToggleThemeAsync">
+    <HeroIcon Name="@(CurrentTheme == "dark" ? "Sun" : "Moon")" CssClass="theme-toggle-icon" />
+    <span class="theme-toggle-label">@(CurrentTheme == "dark" ? "Modo claro" : "Modo oscuro")</span>
+</button>
+
+@code {
+    private IJSObjectReference? _themeModule;
+    private string CurrentTheme { get; set; } = "light";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _themeModule = await JS.InvokeAsync<IJSObjectReference>("import", "./theme.js");
+        CurrentTheme = await _themeModule.InvokeAsync<string>("initializeTheme");
+        StateHasChanged();
+    }
+
+    private async Task ToggleThemeAsync()
+    {
+        if (_themeModule is null)
+        {
+            throw new InvalidOperationException("El módulo de tema no está inicializado.");
+        }
+
+        var nextTheme = CurrentTheme == "dark" ? "light" : "dark";
+        await _themeModule.InvokeVoidAsync("setTheme", nextTheme);
+        CurrentTheme = nextTheme;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_themeModule is not null)
+        {
+            await _themeModule.DisposeAsync();
+        }
+    }
+}

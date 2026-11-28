@@ -1,0 +1,66 @@
+@using PokeRomWiki.Portal.Models
+
+<section class="explore-section section-wrap" id="explore">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">TU SIGUIENTE PARTIDA</p>
+            <h2>Hay todo un mundo <span>esperándote.</span></h2>
+        </div>
+        <p class="section-intro">Busca por nombre o filtra por plataforma para encontrar una aventura a tu medida.</p>
+    </div>
+
+    <div class="explore-toolbar">
+        <PlatformFilter Platforms="@Platforms"
+                        SelectedPlatform="@SelectedPlatform"
+                        SelectedPlatformChanged="SetSelectedPlatform" />
+        <ProjectSearch Value="@SearchTerm" ValueChanged="SetSearchTerm" />
+    </div>
+
+    @if (FilteredProjects.Any())
+    {
+        <div class="project-grid">
+            @foreach (var project in FilteredProjects)
+            {
+                <ProjectCard @key="project.Name" Project="project" />
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <HeroIcon Name="MagnifyingGlassCircle" CssClass="empty-state-icon" />
+            <h3>No encontramos proyectos</h3>
+            <p>Prueba con otro nombre o elige una plataforma diferente.</p>
+        </div>
+    }
+
+    <p class="demo-note">Los proyectos de esta vista son ejemplos visuales; el catálogo se conectará a la API próximamente.</p>
+</section>
+
+@code {
+    private static readonly string[] Platforms = ["Todos", "GBA", "GBC", "NDS", "RPG Maker"];
+    private static readonly IReadOnlyList<FeaturedProject> Projects =
+    [
+        new("Ecos de Jade", "GBA", "Aventura", "Una región nueva, secretos antiguos y un viaje que cambia con cada decisión.", ["Exploración", "Historia"], "art-jade", "VIAJE A LO DESCONOCIDO", "Sparkles", "01"),
+        new("Bruma Carmesí", "GBC", "RPG clásico", "Una historia íntima entre pueblos tranquilos, rutas salvajes y leyendas olvidadas.", ["Clásico", "Historia"], "art-crimson", "LEYENDAS BAJO LA NIEBLA", "Map", "02"),
+        new("Horizonte Prisma", "NDS", "Aventura", "Nuevos desafíos y una mirada distinta a lo que significa ser entrenador.", ["Desafío", "Nuevas formas"], "art-prism", "MÁS ALLÁ DEL HORIZONTE", "Bolt", "03"),
+        new("Estrella Errante", "RPG Maker", "Narrativo", "Explora a tu ritmo una aventura independiente llena de personajes memorables.", ["Narrativa", "Indie"], "art-star", "UNA HISTORIA POR CONTAR", "Star", "04")
+    ];
+
+    private string SelectedPlatform { get; set; } = "Todos";
+    private string SearchTerm { get; set; } = string.Empty;
+
+    private IEnumerable<FeaturedProject> FilteredProjects =>
+        Projects.Where(project =>
+                SelectedPlatform == "Todos" || project.Platform == SelectedPlatform)
+            .Where(project =>
+                string.IsNullOrWhiteSpace(SearchTerm)
+                || project.Name.Contains(SearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
+                || project.Description.Contains(SearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
+                || project.Platform.Contains(SearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
+                || project.Tags.Any(tag => tag.Contains(SearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+    private void SetSelectedPlatform(string platform) => SelectedPlatform = platform;
+
+    private void SetSearchTerm(string searchTerm) => SearchTerm = searchTerm;
+}

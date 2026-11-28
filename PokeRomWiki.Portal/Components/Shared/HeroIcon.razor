@@ -1,0 +1,16 @@
+<Heroicon Name="@Name"
+          Type="@Type"
+          class="@CssClass"
+          aria-hidden="true"
+          focusable="false" />
+
+@code {
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    [Parameter]
+    public HeroiconType Type { get; set; } = HeroiconType.Outline;
+
+    [Parameter]
+    public string? CssClass { get; set; }
+}

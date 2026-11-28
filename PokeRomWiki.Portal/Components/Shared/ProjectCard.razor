@@ -1,0 +1,37 @@
+@using PokeRomWiki.Portal.Models
+
+<article class="project-card">
+    <div class="project-art @Project.ArtClass">
+        <span class="demo-label">MUESTRA</span>
+        <HeroIcon Name="@Project.IconName" CssClass="project-art-mark" />
+        <span class="project-art-caption">@Project.ArtCaption</span>
+        <span class="project-art-index">@Project.Index</span>
+    </div>
+    <div class="project-content">
+        <div class="project-meta">
+            <span>@Project.Platform</span>
+            <span class="meta-separator">·</span>
+            <span>@Project.Genre</span>
+        </div>
+        <h3>@Project.Name</h3>
+        <p>@Project.Description</p>
+        <div class="project-footer">
+            <div class="tag-list">
+                @foreach (var tag in Project.Tags)
+                {
+                    <span class="project-tag">@tag</span>
+                }
+            </div>
+            <a href="#community"
+               class="card-link"
+               aria-label="@($"Más información sobre {Project.Name}")">
+                <HeroIcon Name="ArrowTopRightOnSquare" CssClass="card-link-icon" />
+            </a>
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public FeaturedProject Project { get; set; } = null!;
+}

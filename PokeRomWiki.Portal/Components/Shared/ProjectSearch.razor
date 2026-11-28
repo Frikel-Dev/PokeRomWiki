@@ -1,0 +1,20 @@
+<label class="search-box">
+    <HeroIcon Name="MagnifyingGlassCircle" CssClass="search-icon" />
+    <input type="search"
+           aria-label="Buscar proyectos"
+           placeholder="Buscar ROM hacks..."
+           value="@Value"
+           @oninput="HandleInput" />
+    <span class="search-shortcut" aria-hidden="true">⌘ K</span>
+</label>
+
+@code {
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    private Task HandleInput(ChangeEventArgs args) =>
+        ValueChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+}

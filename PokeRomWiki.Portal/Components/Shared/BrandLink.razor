@@ -1,0 +1,9 @@
+<a class="brand @(Footer ? "footer-brand" : string.Empty)" href="/" aria-label="PokeRomWiki, inicio">
+    <span class="brand-mark" aria-hidden="true"><span></span></span>
+    <span class="brand-name">poke<span>rom</span>wiki</span>
+</a>
+
+@code {
+    [Parameter]
+    public bool Footer { get; set; }
+}

@@ -1,0 +1,32 @@
+﻿@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Error</PageTitle>
+
+<PageTitle>Error — PokeRomWiki</PageTitle>
+
+<section class="empty-state">
+    <HeroIcon Name="ExclamationTriangle" CssClass="empty-state-icon" />
+    <h3>Ocurrió un error</h3>
+    <p>No pudimos procesar tu solicitud. Inténtalo de nuevo más tarde.</p>
+
+@if (ShowRequestId)
+{
+    <p>
+        <strong>Id. de solicitud:</strong> <code>@RequestId</code>
+    </p>
+}
+
+    <a class="button button-dark" href="/">Volver al inicio</a>
+</section>
+
+@code{
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

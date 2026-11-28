@@ -1,0 +1,21 @@
+<a class="@CssClass" href="@Href">
+    <span>@Text</span>
+    @if (!string.IsNullOrWhiteSpace(Icon))
+    {
+        <HeroIcon Name="@Icon" CssClass="button-icon" />
+    }
+</a>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    [Parameter]
+    public string CssClass { get; set; } = "button button-dark";
+
+    [Parameter]
+    public string? Icon { get; set; }
+}
