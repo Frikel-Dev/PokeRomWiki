@@ -1,5 +1,15 @@
 # PokeRomWiki
 
+## Portal Blazor WebAssembly
+
+El portal se ejecuta en el navegador como una aplicación Blazor WebAssembly. Para iniciarlo localmente:
+
+```powershell
+dotnet run --project .\PokeRomWiki.Portal\PokeRomWiki.Portal.csproj
+```
+
+La API es un proyecto independiente y se inicia por separado. Al publicar el portal, el servidor de archivos estáticos debe redirigir las rutas de la aplicación a `index.html`.
+
 ## Configuración de PostgreSQL
 
 La API usa PostgreSQL mediante Entity Framework Core y Npgsql. Configura la cadena de conexión `ConnectionStrings:DefaultConnection` antes de iniciar la API; no se guarda ninguna contraseña en los archivos del repositorio.
