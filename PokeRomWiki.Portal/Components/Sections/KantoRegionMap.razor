@@ -1,65 +1,96 @@
 <div class="kanto-map-card">
     <div class="kanto-map-canvas">
-        <svg class="kanto-map-svg" viewBox="0 0 960 600" preserveAspectRatio="none" role="group" aria-label="Mapa interactivo de Kanto con rutas y ciudades">
-            <defs>
-                <pattern id="kanto-water-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-                    <path d="M0 16h32M16 0v32" class="kanto-water-grid-line" />
-                </pattern>
-                <pattern id="kanto-city-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-                    <path d="M0 22h44M22 0v44" class="kanto-city-grid-line" />
-                </pattern>
-            </defs>
-            <rect width="960" height="600" class="kanto-map-water" />
-            <rect width="960" height="600" fill="url(#kanto-water-grid)" />
-            <path class="kanto-map-land" d="M105 64 270 31l141 18 117-20 142 47 126 80 61 115-35 104-85 78-110 21-74 93-139 12-104-55-93 17-92-64-36-129-63-99 17-111Z" />
-            <path class="kanto-map-forest" d="m335 91 127-22 81 30-28 68-110 19-90-34Zm291 287 98-30 47 49-46 56-94-12-31-34Zm-453-62 78-17 42 46-32 58-87-9-23-42Z" />
-            <path class="kanto-map-mountain" d="m292 161 32-48 21 29 24-44 37 61Zm91-16 29-52 27 38 25-63 42 78Zm76-8 34-48 27 37 27-29 39 61Z" />
-            <path class="kanto-map-lake" d="M531 347c36-31 94-27 119 5 25 31 9 66-29 73-43 8-106-21-109-48-2-12 5-22 19-30Z" />
-            <path class="kanto-map-coastline" d="M105 64 270 31l141 18 117-20 142 47 126 80 61 115-35 104-85 78-110 21-74 93-139 12-104-55-93 17-92-64-36-129-63-99 17-111Z" />
-            <rect width="960" height="600" fill="url(#kanto-city-grid)" />
+        <div class="kanto-map-stage">
+            <svg class="kanto-map-svg" viewBox="0 0 640 544" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa interactivo de Kanto con rutas y ciudades">
+                <defs>
+                    <pattern id="kanto-water-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <rect width="16" height="16" class="kanto-map-water" />
+                        <path d="M0 0h4v4H0zm8 4h4v4H8zm-4 4h4v4H4zm8 4h4v4h-4z" class="kanto-water-wave-light" />
+                        <path d="M4 2h4v2H4zm8 6h4v2h-4zM0 10h4v2H0zm8 4h4v2H8z" class="kanto-water-wave-mid" />
+                    </pattern>
+                </defs>
 
-            @foreach (var route in Routes)
+                <rect width="640" height="544" fill="url(#kanto-water-grid)" />
+
+                <!-- Continente principal de Kanto (estilo Town Map) -->
+                <polygon class="kanto-map-land" points="0,0 480,0 576,96 608,96 544,160 544,288 496,336 480,352 496,352 512,352 512,416 448,416 448,384 384,384 384,416 320,416 288,384 352,320 384,320 384,288 320,224 224,224 224,288 256,288 256,336 224,336 224,256 192,256 192,352 160,384 128,384 96,352 96,288 64,288 0,352" />
+
+                <!-- Pequeña isla/cabo al este de la Ruta 12 -->
+                <polygon class="kanto-map-land" points="576,288 544,320 544,368 576,320" />
+
+                <!-- Costa sur de Ciudad Fucsia -->
+                <polygon class="kanto-map-land" points="256,448 384,448 352,480 288,480" />
+
+                <!-- Isla Canela -->
+                <polygon class="kanto-map-land" points="112,448 160,448 192,480 192,512 96,512 96,464" />
+
+                <!-- Rutas marítimas punteadas -->
+                <g class="kanto-sea-routes" aria-hidden="true">
+                    <path class="kanto-sea-route" d="M144 408 V456" />
+                    <path class="kanto-sea-route" d="M208 352 V432 H256" />
+                    <path class="kanto-sea-route" d="M184 496 H336 V472" />
+                </g>
+
+                <!-- Base de Islas Espuma -->
+                <rect x="224" y="480" width="32" height="32" class="kanto-seafoam-pad" />
+
+                <!-- Rutas terrestres interactivas -->
+                @foreach (var route in Routes)
+                {
+                    <path class="kanto-route @(ActiveRouteId == route.Id || HoveredRouteId == route.Id ? "is-active" : string.Empty)"
+                          d="@route.Path"
+                          tabindex="0"
+                          role="button"
+                          aria-label="@route.Name"
+                          aria-pressed="@(ActiveRouteId == route.Id ? "true" : "false")"
+                          @onmouseenter="() => HoverRoute(route.Id)"
+                          @onmouseleave="ClearHover"
+                          @onfocus="() => HoverRoute(route.Id)"
+                          @onblur="ClearHover"
+                          @onclick="() => SelectRoute(route.Id)"
+                          @onkeydown="args => HandleRouteKeyDown(args, route.Id)" />
+                }
+
+                <!-- Hitos (cuevas, bosques e islas) -->
+                @foreach (var landmark in Landmarks)
+                {
+                    <circle class="kanto-landmark-dot"
+                            cx="@landmark.X"
+                            cy="@landmark.Y"
+                            r="6.5">
+                        <title>@landmark.Name</title>
+                    </circle>
+                }
+            </svg>
+
+            @foreach (var city in Cities)
             {
-                <path class="kanto-route @(ActiveRouteId == route.Id || HoveredRouteId == route.Id ? "is-active" : string.Empty)"
-                      d="@route.Path"
-                      tabindex="0"
-                      role="button"
-                      aria-label="@route.Name"
-                      aria-pressed="@(ActiveRouteId == route.Id ? "true" : "false")"
-                      @onmouseenter="() => HoverRoute(route.Id)"
-                      @onmouseleave="ClearHover"
-                      @onfocus="() => HoverRoute(route.Id)"
-                      @onblur="ClearHover"
-                      @onclick="() => SelectRoute(route.Id)"
-                      @onkeydown="args => HandleRouteKeyDown(args, route.Id)" />
+                <button type="button"
+                        class="kanto-city-marker @(ActiveCityId == city.Id ? "is-active" : string.Empty) @(SelectedCityId == city.Id ? "is-selected" : string.Empty)"
+                        style="@($"left:{city.X / 6.4:0.##}%;top:{city.Y / 5.44:0.##}%")"
+                        title="@city.Name"
+                        aria-label="@($"Mostrar {city.Name} en el mapa")"
+                        aria-pressed="@(SelectedCityId == city.Id ? "true" : "false")"
+                        @onmouseenter="() => HoverCity(city.Id)"
+                        @onmouseleave="ClearHover"
+                        @onfocus="() => HoverCity(city.Id)"
+                        @onblur="ClearHover"
+                        @onclick="() => SelectCity(city.Id)">
+                    @if (SelectedCityId == city.Id)
+                    {
+                        <span @key="CityPulseKey" class="kanto-city-ripple" aria-hidden="true"></span>
+                    }
+                    <span class="kanto-city-marker-core" aria-hidden="true"></span>
+                </button>
             }
-        </svg>
-
-        <span class="kanto-map-compass" aria-hidden="true">N<span>↑</span></span>
-
-        @foreach (var city in Cities)
-        {
-            <button type="button"
-                    class="kanto-city-marker @(ActiveCityId == city.Id ? "is-active" : string.Empty) @(SelectedCityId == city.Id ? "is-selected" : string.Empty)"
-                    style="@($"left:{city.X / 9.6}%;top:{city.Y / 6}%")"
-                    title="@city.Name"
-                    aria-label="@($"Mostrar {city.Name} en el mapa")"
-                    aria-pressed="@(SelectedCityId == city.Id ? "true" : "false")"
-                    @onmouseenter="() => HoverCity(city.Id)"
-                    @onmouseleave="ClearHover"
-                    @onfocus="() => HoverCity(city.Id)"
-                    @onblur="ClearHover"
-                    @onclick="() => SelectCity(city.Id)">
-                <span class="kanto-city-marker-core" aria-hidden="true"></span>
-            </button>
-        }
+        </div>
 
         <div class="kanto-map-tooltip" role="status" aria-live="polite" aria-atomic="true">
             <span class="map-tooltip-kind">@TooltipKind</span>
             <strong>@TooltipTitle</strong>
             <span>@TooltipDescription</span>
         </div>
-        <p class="kanto-map-instruction">Pasa el cursor por una ruta o ciudad para explorarla</p>
+        <p class="kanto-map-instruction">Pasa el cursor por una ruta o ciudad</p>
     </div>
 
     <aside class="kanto-map-notes">
@@ -67,7 +98,7 @@
         <h3>De Paleta a la Meseta Añil</h3>
         <p>Selecciona una parada para localizarla y ver su ficha en el mapa.</p>
         <ul>
-            @foreach (var (city, index) in Cities.Select((city, index) => (city, index)))
+            @foreach (var (city, index) in SidebarCities.Select((city, index) => (city, index)))
             {
                 <li>
                     <button type="button"
@@ -95,29 +126,53 @@
 @code {
     private static readonly IReadOnlyList<MapCity> Cities =
     [
-        new("paleta", "Pueblo Paleta", "Tu aventura comienza aquí", 455, 510),
-        new("plateada", "Ciudad Plateada", "Medalla Roca · Brock", 280, 240),
-        new("celeste", "Ciudad Celeste", "Medalla Cascada · Misty", 510, 175),
-        new("carmin", "Ciudad Carmín", "Medalla Trueno · Lt. Surge", 720, 335),
-        new("meseta", "Meseta Añil", "El Alto Mando y el campeón", 210, 380)
+        new("paleta", "Pueblo Paleta", "Tu aventura comienza aquí", 144, 368, true),
+        new("verde", "Ciudad Verde", "Medalla Tierra · Giovanni", 144, 272, false),
+        new("plateada", "Ciudad Plateada", "Medalla Roca · Brock", 144, 112, true),
+        new("celeste", "Ciudad Celeste", "Medalla Cascada · Misty", 400, 80, true),
+        new("carmin", "Ciudad Carmín", "Medalla Trueno · Lt. Surge", 400, 304, true),
+        new("azulona", "Ciudad Azulona", "Medalla Arcoíris · Erika", 304, 176, false),
+        new("azafran", "Ciudad Azafrán", "Medalla Pantano · Sabrina", 400, 176, false),
+        new("lavanda", "Pueblo Lavanda", "Torre Pokémon y descanso", 528, 176, false),
+        new("fucsia", "Ciudad Fucsia", "Medalla Alma · Koga", 336, 432, false),
+        new("canela", "Isla Canela", "Medalla Volcán · Blaine", 144, 496, false),
+        new("meseta", "Meseta Añil", "El Alto Mando y el campeón", 80, 80, true)
+    ];
+
+    private static IEnumerable<MapCity> SidebarCities => Cities.Where(city => city.Featured);
+
+    private static readonly IReadOnlyList<MapLandmark> Landmarks =
+    [
+        new("Calle Victoria (Ruta 23)", 80, 144),
+        new("Bosque Verde (Ruta 2)", 144, 144),
+        new("Monte Moon (Ruta 4)", 272, 80),
+        new("Túnel Roca (Ruta 10)", 528, 128),
+        new("Islas Espuma (Ruta 20)", 240, 496)
     ];
 
     private static readonly IReadOnlyList<MapRoute> Routes =
     [
-        new("ruta-1", "Ruta 1 · Pueblo Paleta — Ciudad Verde", "Conecta Pueblo Paleta con Ciudad Verde.", "M455 510 C457 473 438 450 421 425"),
-        new("ruta-2", "Ruta 2 · Ciudad Verde — Ciudad Plateada", "Cruza el Bosque Verde hasta Ciudad Plateada.", "M421 425 C388 372 367 316 336 270 Q310 250 280 240"),
-        new("ruta-3", "Ruta 3 · Ciudad Plateada — Ciudad Celeste", "El camino al Monte Moon y Ciudad Celeste.", "M280 240 Q366 211 438 185 T510 175"),
-        new("ruta-4", "Ruta 4 · Ciudad Celeste — Ciudad Carmín", "Baja desde Ciudad Celeste hacia la costa este.", "M510 175 C576 205 636 258 720 335"),
-        new("ruta-5", "Ruta 5 · Ciudad Carmín — Meseta Añil", "Une la costa este con la Meseta Añil.", "M720 335 C649 382 572 415 498 430 S326 396 210 380"),
-        new("ruta-6", "Ruta 6 · Ciudad Carmín — Pueblo Paleta", "Recorre el litoral sur de Kanto.", "M720 335 C696 403 625 465 556 489 Q506 502 455 510"),
-        new("ruta-7", "Ruta 7 · Ciudad Celeste — Meseta Añil", "Un sendero atraviesa el centro de la región.", "M510 175 C465 254 400 316 340 354 S255 374 210 380"),
-        new("ruta-8", "Ruta 8 · Ciudad Carmín — costa norte", "La ruta costera continúa hacia el norte.", "M720 335 C782 298 796 241 767 186")
+        new("ruta-1", "Ruta 1 · Pueblo Paleta — Ciudad Verde", "Conecta Pueblo Paleta con Ciudad Verde.", "M144 368 V272"),
+        new("ruta-2", "Ruta 2 · Ciudad Verde — Ciudad Plateada", "Cruza el Bosque Verde hasta Ciudad Plateada.", "M144 272 V112"),
+        new("ruta-3-4", "Rutas 3 y 4 · Ciudad Plateada — Ciudad Celeste", "El camino por el Monte Moon hacia Ciudad Celeste.", "M144 112 H240 V80 H400"),
+        new("ruta-24-25", "Rutas 24 y 25 · Puente Pepita — Casa de Bill", "Sube desde Ciudad Celeste hasta el cabo norte.", "M400 80 V16 H464"),
+        new("ruta-5-6", "Rutas 5 y 6 · Ciudad Celeste — Ciudad Carmín", "Atraviesa Ciudad Azafrán de norte a sur.", "M400 80 V304"),
+        new("ruta-7-8", "Rutas 7 y 8 · Ciudad Azulona — Pueblo Lavanda", "Cruza el centro de Kanto pasando por Azafrán.", "M304 176 H528"),
+        new("ruta-9-10", "Rutas 9 y 10 · Ciudad Celeste — Pueblo Lavanda", "Rodea el Túnel Roca por la costa noreste.", "M400 80 H528 V176"),
+        new("ruta-11", "Ruta 11 · Ciudad Carmín — Ruta 12", "Conecta el puerto de Carmín con el Puente Silencio.", "M400 304 H528"),
+        new("ruta-12-15", "Rutas 12–15 · Pueblo Lavanda — Ciudad Fucsia", "Baja por el litoral este hasta Ciudad Fucsia.", "M528 176 V368 H432 V432 H336"),
+        new("ruta-16-17", "Rutas 16 y 17 · Camino de Bicis", "Desciende desde Ciudad Azulona hacia la costa.", "M304 176 H208 V336"),
+        new("ruta-18", "Ruta 18 · Acceso a Ciudad Fucsia", "Entrada oeste a Ciudad Fucsia.", "M272 432 H336"),
+        new("ruta-19-20", "Rutas 19 y 20 · Ciudad Fucsia — Isla Canela", "Ruta marítima por las Islas Espuma.", "M336 432 V464 M144 496 H176"),
+        new("ruta-21", "Ruta 21 · Pueblo Paleta — Isla Canela", "Travesía directa por el mar del sur.", "M144 368 V400 M144 464 V496"),
+        new("ruta-22-23", "Rutas 22 y 23 · Ciudad Verde — Meseta Añil", "Sube por la Calle Victoria hasta la Liga Pokémon.", "M144 272 H80 V80")
     ];
 
     private string? HoveredCityId { get; set; }
     private string? HoveredRouteId { get; set; }
     private string? SelectedCityId { get; set; }
     private string? SelectedRouteId { get; set; }
+    private int CityPulseKey { get; set; }
 
     private string? ActiveCityId => HoveredCityId ?? SelectedCityId;
     private string? ActiveRouteId => HoveredRouteId ?? SelectedRouteId;
@@ -157,6 +212,7 @@
     {
         SelectedCityId = cityId;
         SelectedRouteId = null;
+        CityPulseKey++;
         ClearHover();
     }
 
@@ -175,6 +231,7 @@
         }
     }
 
-    private sealed record MapCity(string Id, string Name, string Description, int X, int Y);
+    private sealed record MapCity(string Id, string Name, string Description, int X, int Y, bool Featured);
+    private sealed record MapLandmark(string Name, int X, int Y);
     private sealed record MapRoute(string Id, string Name, string Description, string Path);
 }

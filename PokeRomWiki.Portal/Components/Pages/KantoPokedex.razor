@@ -75,16 +75,55 @@
                         <button type="button" class="kanto-search-clear" aria-label="Limpiar búsqueda" @onclick="ClearSearch">×</button>
                     }
                 </label>
-                <label class="kanto-type-filter">
-                    <span>Tipo</span>
-                    <select aria-label="Filtrar Pokémon por tipo" @bind="SelectedType">
-                        <option value="">Todos los tipos</option>
-                        @foreach (var type in TypeOptions)
-                        {
-                            <option value="@type">@type</option>
-                        }
-                    </select>
-                </label>
+                <div class="kanto-type-dropdown" @onkeydown="HandleTypeDropdownKeyDown">
+                    @if (IsTypeMenuOpen)
+                    {
+                        <div class="kanto-type-backdrop" @onclick="CloseTypeMenu"></div>
+                    }
+                    <button type="button"
+                            class="kanto-type-filter @(IsTypeMenuOpen ? "is-open" : string.Empty)"
+                            aria-haspopup="listbox"
+                            aria-expanded="@IsTypeMenuOpen.ToString().ToLowerInvariant()"
+                            aria-label="Filtrar Pokémon por tipo"
+                            @onclick="ToggleTypeMenu">
+                        <span class="kanto-type-filter-label">Tipo</span>
+                        <span class="kanto-type-filter-value">@(string.IsNullOrEmpty(SelectedType) ? "Todos los tipos" : SelectedType)</span>
+                        <svg class="kanto-type-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m5 7.5 5 5 5-5" />
+                        </svg>
+                    </button>
+                    @if (IsTypeMenuOpen)
+                    {
+                        <div class="kanto-type-menu" role="listbox" aria-label="Tipos de Pokémon">
+                            <button type="button"
+                                    class="kanto-type-option @(string.IsNullOrEmpty(SelectedType) ? "is-selected" : string.Empty)"
+                                    role="option"
+                                    aria-selected="@(string.IsNullOrEmpty(SelectedType) ? "true" : "false")"
+                                    @onclick="() => SelectType(string.Empty)">
+                                <span>Todos los tipos</span>
+                                @if (string.IsNullOrEmpty(SelectedType))
+                                {
+                                    <span class="kanto-type-option-check" aria-hidden="true">✓</span>
+                                }
+                            </button>
+                            @foreach (var type in TypeOptions)
+                            {
+                                var isSelected = SelectedType == type;
+                                <button type="button"
+                                        class="kanto-type-option @(isSelected ? "is-selected" : string.Empty)"
+                                        role="option"
+                                        aria-selected="@(isSelected ? "true" : "false")"
+                                        @onclick="() => SelectType(type)">
+                                    <span>@type</span>
+                                    @if (isSelected)
+                                    {
+                                        <span class="kanto-type-option-check" aria-hidden="true">✓</span>
+                                    }
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
                 <span class="kanto-result-count">@FilteredPokemon.Count() <span>de @KantoPokemonCatalog.All.Count especies</span></span>
             </div>
 
@@ -190,6 +229,7 @@
     public string? QueryType { get; set; }
 
     private int CurrentPage { get; set; } = 1;
+    private bool IsTypeMenuOpen { get; set; }
     private string _searchQuery = string.Empty;
     private string _selectedType = string.Empty;
 
@@ -250,11 +290,29 @@
     private int VisibleStart => FilteredPokemon.Any() ? (CurrentPage - 1) * PageSize + 1 : 0;
     private int VisibleEnd => Math.Min(CurrentPage * PageSize, FilteredPokemon.Count());
 
+    private void ToggleTypeMenu() => IsTypeMenuOpen = !IsTypeMenuOpen;
+    private void CloseTypeMenu() => IsTypeMenuOpen = false;
+
+    private void SelectType(string type)
+    {
+        SelectedType = type;
+        IsTypeMenuOpen = false;
+    }
+
+    private void HandleTypeDropdownKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && IsTypeMenuOpen)
+        {
+            IsTypeMenuOpen = false;
+        }
+    }
+
     private void ClearSearch() => SearchQuery = string.Empty;
     private void ClearFilters()
     {
         SearchQuery = string.Empty;
         SelectedType = string.Empty;
+        IsTypeMenuOpen = false;
     }
 
     private string PageUrl(int page)

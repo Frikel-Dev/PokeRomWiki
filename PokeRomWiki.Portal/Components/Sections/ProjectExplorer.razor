@@ -38,7 +38,7 @@
 </section>
 
 @code {
-    private static readonly string[] Platforms = ["Todos", "GB", "GBA", "GBC", "NDS", "RPG Maker"];
+    private static readonly string[] Platforms = ["Todas", "GB", "GBA", "GBC", "NDS", "RPG Maker"];
     private static readonly IReadOnlyList<FeaturedProject> Projects =
     [
         new("Ecos de Jade", "GBA", "Aventura", "Una región nueva, secretos antiguos y un viaje que cambia con cada decisión.", ["Exploración", "Historia"], "art-jade", "VIAJE A LO DESCONOCIDO", "Sparkles", "01"),
@@ -48,12 +48,12 @@
         new("Pokémon Rojo", "GB", "Aventura", "Recorre Kanto, consigue las ocho medallas y desafía al Alto Mando con nuestra guía y Pokédex regional.", ["Kanto", "Guía", "Clásico"], "art-pokemon-red", "LA AVENTURA ORIGINAL DE KANTO", "Map", "05", "/images/coverarts/red.jpg", "/rojo/")
     ];
 
-    private string SelectedPlatform { get; set; } = "Todos";
+    private string SelectedPlatform { get; set; } = "Todas";
     private string SearchTerm { get; set; } = string.Empty;
 
     private IEnumerable<FeaturedProject> FilteredProjects =>
         Projects.Where(project =>
-                SelectedPlatform == "Todos" || project.Platform == SelectedPlatform)
+                SelectedPlatform == "Todas" || project.Platform == SelectedPlatform)
             .Where(project =>
                 string.IsNullOrWhiteSpace(SearchTerm)
                 || project.Name.Contains(SearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)
