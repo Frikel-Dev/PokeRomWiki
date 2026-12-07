@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "run-portal",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "watch",
+                "run",
+                "--non-interactive",
+                "--project",
+                "${workspaceFolder}/PokeRomWiki.Portal/PokeRomWiki.Portal.csproj",
+                "--no-launch-profile",
+                "--",
+                "--urls",
+                "http://localhost:5049"
+            ],
+            "options": {
+                "env": {
+                    "ASPNETCORE_ENVIRONMENT": "Development",
+                    "DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER": "1"
+                }
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^(.*)$",
+                    "message": 1
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^\\s*(Compilando|Building|Determinando|dotnet watch)",
+                    "endsPattern": "Now listening on:\\s+https?://"
+                }
+            }
+        }
+    ]
+}

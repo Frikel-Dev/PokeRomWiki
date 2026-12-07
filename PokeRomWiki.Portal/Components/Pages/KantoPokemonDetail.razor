@@ -54,8 +54,30 @@
                     </nav>
                 }
 
-                <article class="pokemon-profile-card pokemon-detail-transition">
-                    <div class="pokemon-profile-overview">
+                <article class="pokemon-profile-card pokemon-detail-transition @(_isProfileCollapsed ? "is-collapsed" : string.Empty)">
+                    <button type="button"
+                            class="card-collapse-toggle card-collapse-toggle-floating @(_isProfileCollapsed ? "is-collapsed" : string.Empty)"
+                            aria-expanded="@(!_isProfileCollapsed ? "true" : "false")"
+                            aria-label="@(_isProfileCollapsed ? $"Expandir ficha de {pokemon.Name}" : $"Colapsar ficha de {pokemon.Name}")"
+                            title="@(_isProfileCollapsed ? "Expandir tarjeta" : "Colapsar tarjeta")"
+                            @onclick="() => _isProfileCollapsed = !_isProfileCollapsed">
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m5 12.5 5-5 5 5" />
+                        </svg>
+                    </button>
+
+                    <div class="profile-card-collapsed-bar" inert="@(!_isProfileCollapsed)">
+                        <div class="collapsible-body-inner">
+                            <div class="profile-card-collapsed-content">
+                                <p class="eyebrow">FICHA DE POKÉMON · N.º @pokemon.Number.ToString("000")</p>
+                                <h2>@pokemon.Name</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="collapsible-body" inert="@_isProfileCollapsed">
+                        <div class="collapsible-body-inner">
+                            <div class="pokemon-profile-overview">
                         <div class="profile-art-panel">
                             <span class="profile-number">N.º @pokemon.Number.ToString("000")</span>
                             <span class="profile-art-circle"></span>
@@ -131,22 +153,22 @@
                             </div>
                             @if (IsBulbasaur)
                             {
+                                <div class="profile-moves-toolbar">
+                                    <label class="profile-moves-search">
+                                        <HeroIcon Name="MagnifyingGlassCircle" />
+                                        <input type="search"
+                                               placeholder="Buscar movimiento..."
+                                               aria-label="Buscar movimientos por nombre, tipo o categoría"
+                                               @bind="MoveSearch"
+                                               @bind:event="oninput" />
+                                        @if (!string.IsNullOrWhiteSpace(MoveSearch))
+                                        {
+                                            <button type="button" aria-label="Limpiar búsqueda de movimientos" @onclick="ClearMoveSearch">×</button>
+                                        }
+                                    </label>
+                                    <span class="profile-moves-count">@VisibleMoves.Count de @BulbasaurMoves.Length movimientos</span>
+                                </div>
                                 <div class="profile-moves-table-wrap">
-                                    <div class="profile-moves-toolbar">
-                                        <label class="profile-moves-search">
-                                            <HeroIcon Name="MagnifyingGlassCircle" />
-                                            <input type="search"
-                                                   placeholder="Buscar movimiento..."
-                                                   aria-label="Buscar movimientos por nombre, tipo o categoría"
-                                                   @bind="MoveSearch"
-                                                   @bind:event="oninput" />
-                                            @if (!string.IsNullOrWhiteSpace(MoveSearch))
-                                            {
-                                                <button type="button" aria-label="Limpiar búsqueda de movimientos" @onclick="ClearMoveSearch">×</button>
-                                            }
-                                        </label>
-                                        <span class="profile-moves-count">@VisibleMoves.Count de @BulbasaurMoves.Length movimientos</span>
-                                    </div>
                                     <table class="profile-moves-table">
                                         <thead>
                                             <tr>
@@ -196,16 +218,32 @@
                             }
                         </section>
                     </div>
+                        </div>
+                    </div>
                 </article>
 
-                <section class="pokemon-evolution-section" aria-labelledby="evolution-heading">
+                <section class="pokemon-evolution-section @(_isEvolutionCollapsed ? "is-collapsed" : string.Empty)" aria-labelledby="evolution-heading">
                     <div class="pokemon-evolution-section-heading">
                         <div>
                             <p class="eyebrow">FAMILIA POKÉMON</p>
                             <h2 id="evolution-heading">Línea evolutiva</h2>
                         </div>
-                        <p>Requisitos de evolución en Pokémon Rojo.</p>
+                        <div class="profile-panel-actions">
+                            <p>Requisitos de evolución en Pokémon Rojo.</p>
+                            <button type="button"
+                                    class="card-collapse-toggle @(_isEvolutionCollapsed ? "is-collapsed" : string.Empty)"
+                                    aria-expanded="@(!_isEvolutionCollapsed ? "true" : "false")"
+                                    aria-label="@(_isEvolutionCollapsed ? "Expandir línea evolutiva" : "Colapsar línea evolutiva")"
+                                    title="@(_isEvolutionCollapsed ? "Expandir tarjeta" : "Colapsar tarjeta")"
+                                    @onclick="() => _isEvolutionCollapsed = !_isEvolutionCollapsed">
+                                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m5 12.5 5-5 5 5" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
+                    <div class="collapsible-body" inert="@_isEvolutionCollapsed">
+                        <div class="collapsible-body-inner">
                     @if (KantoEvolutionCatalog.FindForSlug(pokemon.Slug) is { } evolutionFamily)
                     {
                         <div class="pokemon-evolution-chain" aria-label="@($"Línea evolutiva de {pokemon.Name}")">
@@ -272,6 +310,8 @@
                     {
                         <p class="pokemon-evolution-empty">Este Pokémon no evoluciona en Pokémon Rojo.</p>
                     }
+                        </div>
+                    </div>
                 </section>
             </section>
 
@@ -320,6 +360,8 @@
     private MoveSortColumn _moveSortColumn = MoveSortColumn.Level;
     private bool _moveSortAscending = true;
     private string _moveSearch = string.Empty;
+    private bool _isProfileCollapsed;
+    private bool _isEvolutionCollapsed;
     private IJSObjectReference? _detailModule;
     private string _lastRenderedSlug = string.Empty;
 
